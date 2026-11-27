@@ -1,0 +1,33 @@
+//| mill-version: 1.1.10
+package build
+
+import mill.*, scalalib.*, scalafmt.*
+
+trait CommonVersions extends ScalaModule {
+  override def scalaVersion = "3.9.0"
+  override def scalacOptions = Seq(
+    "-explain",
+    // Useful debug aid but often too aggressive
+    // "-Xfatal-warnings",
+  )
+}
+
+object BqoCLI extends ScalaModule with CommonVersions with ScalafmtModule {
+  def mainClass = Some("bqocli.Main")
+
+  def mvnDeps = Seq(
+    mvn"com.lihaoyi::os-lib:0.10.+",
+    mvn"com.lihaoyi::pprint:0.9.+",
+    mvn"com.lihaoyi::upickle:4.0.+",
+    mvn"com.softwaremill.sttp.client4::core:4.0.0-M18",
+  )
+
+  object test extends ScalaTests with TestModule.ScalaTest with ScalafmtModule {
+    def mvnDeps = Seq(
+      mvn"org.scalatest::scalatest:3.2.9"
+    )
+    def testOne(args: String*) = Task.Command {
+      super.runMain("org.scalatest.run", args*)()
+    }
+  }
+}
